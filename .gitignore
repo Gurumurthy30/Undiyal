@@ -1,0 +1,36 @@
+# Environment variables (never commit secrets)
+.env*
+!.env.example
+
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+
+# Test & coverage
+coverage/
+
+# Real financial documents (strictly ignored outside tests/fixtures/)
+*.pdf
+*.csv
+*.xlsx
+!tests/fixtures/*.pdf
+!tests/fixtures/*.csv
+!tests/fixtures/*.xlsx
+!tests/fixtures/**/*.pdf
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.xlsx
+
+# Misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
