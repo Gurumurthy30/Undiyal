@@ -8,8 +8,10 @@ import {
   Check,
   Copy,
   ShieldCheck,
+  Square,
   Volume2,
 } from "lucide-react";
+import type { AudioPlaybackProgress } from "@/lib/audioPlayer";
 import type { DemoWorkspaceSnapshot } from "@/lib/demo-data";
 import type { UIStrings } from "@/lib/i18n";
 import {
@@ -29,9 +31,14 @@ interface RightSummaryRailProps {
   t: UIStrings;
   onRemindUdhaar: () => void;
   onInspectLeak: () => void;
+  onExploreSafePaths: () => void;
   onReadAloud: () => void;
+  isLoadingAudio?: boolean;
+  isPlayingSummary?: boolean;
+  audioProgress?: AudioPlaybackProgress | null;
   onCopySummary: () => void;
   copied: boolean;
+  analyticsNode?: React.ReactNode;
 }
 
 function formatCategoryLabel(category: string): string {
@@ -50,9 +57,14 @@ export function RightSummaryRail({
   t,
   onRemindUdhaar,
   onInspectLeak,
+  onExploreSafePaths,
   onReadAloud,
+  isLoadingAudio = false,
+  isPlayingSummary = false,
+  audioProgress = null,
   onCopySummary,
   copied,
+  analyticsNode,
 }: RightSummaryRailProps) {
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const isPersonal = snapshot.type === "HOME";
@@ -125,9 +137,9 @@ export function RightSummaryRail({
             <button
               type="button"
               onClick={onCopySummary}
-              title={t.copied}
-              aria-label="Copy summary"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#667085] transition hover:bg-[#F9FAFB] hover:text-[#111827]"
+              title={copied ? t.copied : t.copySummary}
+              aria-label={copied ? t.copied : t.copySummary}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#E4E7EC] text-[#667085] transition hover:bg-[#F9FAFB] hover:text-[#111827]"
             >
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-[#059669]" />
@@ -138,14 +150,52 @@ export function RightSummaryRail({
             <button
               type="button"
               onClick={onReadAloud}
-              title={t.readAloudNote}
-              aria-label="Read aloud"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E4E7EC] text-[#667085] transition hover:bg-[#F9FAFB] hover:text-[#111827]"
+              title={isPlayingSummary || isLoadingAudio ? t.readAloudStop : t.readAloudNote}
+              aria-label={isPlayingSummary || isLoadingAudio ? t.readAloudStop : t.readAloudNote}
+              className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border transition ${
+                isPlayingSummary || isLoadingAudio
+                  ? "border-[#4F46E5]/30 bg-[#EEF2FF] text-[#4F46E5]"
+                  : "border-[#E4E7EC] text-[#667085] hover:bg-[#F9FAFB] hover:text-[#111827]"
+              }`}
             >
-              <Volume2 className="h-3.5 w-3.5" />
+              {isPlayingSummary || isLoadingAudio ? (
+                <Square className="h-3 w-3 animate-pulse fill-current" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5" />
+              )}
             </button>
           </div>
         </div>
+
+        {/* Audio Loading / Live Playback Progress Bar */}
+        {(isLoadingAudio || isPlayingSummary) && (
+          <div className="mt-2.5 rounded-xl border border-[#4F46E5]/20 bg-[#EEF2FF]/60 px-3 py-2">
+            <div className="flex items-center justify-between text-[10px] font-semibold text-[#4F46E5] tabular-nums">
+              <span>
+                {isLoadingAudio
+                  ? "Preparing audio…"
+                  : `Playing ${audioProgress ? `(${audioProgress.chunkIndex}/${audioProgress.chunkCount}) · 0:${String(audioProgress.elapsedSec).padStart(2, "0")}` : "…"}`}
+              </span>
+              <button
+                type="button"
+                onClick={onReadAloud}
+                className="cursor-pointer underline hover:text-[#312E81]"
+              >
+                Stop
+              </button>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+              {isLoadingAudio ? (
+                <div className="h-full w-2/5 animate-pulse rounded-full bg-[#4F46E5]" />
+              ) : (
+                <div
+                  className="h-full rounded-full bg-[#4F46E5] transition-all duration-150"
+                  style={{ width: `${audioProgress?.progressPct ?? 12}%` }}
+                />
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Segmented Formula Breakdown Bar */}
         <div className="mt-4">
@@ -202,11 +252,23 @@ export function RightSummaryRail({
               </span>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={onExploreSafePaths}
+            className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#4F46E5]/20 bg-[#EEF2FF]/70 px-3 py-2 text-[11px] font-semibold text-[#4F46E5] transition hover:bg-[#EEF2FF]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            {t.exploreSafePaths}
+          </button>
         </div>
       </section>
 
-      {/* Card 2: 7-Day Cashflow Pulse Card */}
-      <section className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,0.05)]">
+      {/* Card 2: Persona-Adaptive Analytics Plot (3D/7D/30D) or Default 7-Day Cashflow */}
+      {analyticsNode ? (
+        analyticsNode
+      ) : (
+        <section className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,0.05)]">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-xs font-semibold text-[#111827]">
             {t.cashflowPulse}
@@ -303,6 +365,7 @@ export function RightSummaryRail({
           ))}
         </div>
       </section>
+      )}
 
       {/* Card 3: Actionable Savings & Udhaar Card */}
       <section className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,0.05)]">
@@ -357,7 +420,7 @@ export function RightSummaryRail({
               </span>
             </p>
             <p className="mt-0.5 text-[11px] text-[#667085] tabular-nums">
-              {formatINR(goalProgress.remainingPaise)} remaining ·{" "}
+              {formatINR(goalProgress.remainingPaise)} {t.remainingLabel} ·{" "}
               {snapshot.goal.targetDateLabel}
             </p>
           </div>
@@ -368,7 +431,8 @@ export function RightSummaryRail({
           <button
             type="button"
             onClick={onInspectLeak}
-            className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#FEE2E2] bg-[#FEF2F2]/70 px-3 py-2.5 text-left transition hover:bg-[#FEF2F2]"
+            title="Ask AI about this spending leak"
+            className="mt-2.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#FEE2E2] bg-[#FEF2F2]/70 px-3 py-2.5 text-left transition hover:bg-[#FEF2F2]"
           >
             <div className="flex min-w-0 items-center gap-2">
               <AlertCircle
@@ -411,7 +475,8 @@ export function RightSummaryRail({
             <button
               type="button"
               onClick={onRemindUdhaar}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#111827] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1F2937]"
+              title="Draft a polite udhaar reminder"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[#111827] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1F2937]"
             >
               <Bell className="h-3 w-3" strokeWidth={2.2} />
               {t.remind}

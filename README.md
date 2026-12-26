@@ -1,19 +1,19 @@
 # Undiyal (உண்டியல்)
 
-**An AI-first money and savings workspace for India — from daily-wage and salaried earners to shopkeepers and business owners.**
-
+**An AI-first money and savings companion for India — from daily-wage and salaried earners to shopkeepers and multi-business owners.**  
 *Built for the Sarvam AI Year-End Hackathon · Track: Save More Money*
 
 ---
 
-## What We're Building & Why It's Different
+## What Undiyal Does
 
-Most finance apps are either form-heavy ledgers or dashboards with a chatbot bolted on. **Undiyal** (Tamil for *piggy bank*) is **AI-first from the ground up**: speak, type, or drop a bank/UPI statement, and turn messy money records into verified clarity.
+Most finance apps are form-heavy ledgers or dashboards with a chatbot bolted on. **Undiyal** (Tamil for *piggy bank*) is **AI-first from the ground up**: speak, type, or upload a bank/UPI statement, and Undiyal turns everyday money into a clear savings plan.
 
-- **Built for Everyone:** Works for a salaried employee tracking monthly leaks or a shopkeeper separating **Personal** and **Shop** money in one place.
-- **Zero Hallucinated Rupees:** AI handles language, voice, and document reading — **never math**. Every balance, check, spending leak, and **Safe to Save Today** figure is computed in deterministic TypeScript (integer paise).
-- **Approval-First Trust:** Nothing is saved to your ledger or shared with anyone until you explicitly tap **Approve**.
-- **Native Multilingual UX:** Full interface and AI support in **English, Tamil (தமிழ்), and Hindi (हिन्दी)**.
+- **Adapts to How You Earn:** Tailored workspaces and `3D | 7D | 30D` analytics for **Daily Wagers**, **Monthly Salaried**, **Single Business**, and **Multi-Business** owners—keeping Personal and Business money strictly separate.
+- **Must Spend vs. Can Reduce vs. Can Skip:** Automatically separates essential bills from avoidable spending leaks and calculates **Safe to Save Today** in deterministic code.
+- **Realistic Debt & Udhaar Tracker:** Tracks irregular Indian loans (monthly or yearly interest, skipped months, interest-only vs. principal payments) alongside polite *udhaar* reminders with payer-initiated UPI QR codes (`wa.me`).
+- **Zero AI Math & Approval-First Trust:** AI handles voice, language, and document reading—**never arithmetic**. Every rupee total is computed in integer-paise TypeScript, and nothing is saved or shared until you click **Approve**.
+- **Multilingual & Themeable:** Full **English, Tamil (தமிழ்), and Hindi (हिन्दी)** support plus **Light & Dark Mode** in Settings.
 
 ---
 
@@ -21,30 +21,19 @@ Most finance apps are either form-heavy ledgers or dashboards with a chatbot bol
 
 Undiyal runs 100% on Sarvam's first-party REST APIs (no third-party AI SDKs):
 
-| Sarvam Product | Model | Where It's Used in Undiyal |
+| Sarvam Product | Model | Role in Undiyal |
 | :--- | :--- | :--- |
-| **Sarvam 105B** | `sarvam-105b-conversations` | Core AI chat, multilingual Q&A, and structured approval cards |
-| **Document AI** | `sarvam-vision-v1` | Reading tables from bank & UPI PDF statements (including password-protected PDFs in server RAM) |
-| **Sarvam Prism** | `sarvam-prism` | Categorizing unknown payees, flagging spending leaks, and safety guardrails |
-| **Saaras** | `saaras:v4` | Tamil, Hindi, and English voice capture for quick cash and *udhaar* entries |
-| **Bulbul** | `bulbul:v4-flash` | Natural read-aloud audio for Safe-to-Save summaries and answers |
-
----
-
-## 5-Day Build Plan (Dec 25–29, 2026)
-
-- [x] **Day 1 — Setup & Workspace:** Built the app layout, EN/TA/HI language switcher, database schema with sample data, exact math engine with tests, and live Sarvam AI chat.
-- [ ] **Day 2 — Statement Upload:** Upload CSV or PDF bank statements, remove duplicates, check totals, group spending, and spot money leaks.
-- [ ] **Day 3 — Voice Entry:** Speak in Tamil, Hindi, or English to log cash and *udhaar* with simple approve-to-save cards, and deploy live.
-- [ ] **Day 4 — Voice Readout & Reminders:** Listen to summaries aloud, explore safe saving options, and send polite *udhaar* reminders with UPI QR.
-- [ ] **Day 5 — Polish & Demo:** Add 1-click demo mode, test the full flow, record a 3-minute demo video, and submit.
+| **Sarvam 105B** | `sarvam-105b-conversations` | Core AI workspace chat, multilingual Q&A, and structured tool-calling for Approval Cards |
+| **Document AI** | `sarvam-vision-v1` | Extracting transaction tables from bank & UPI PDF statements (deleted immediately after parsing) |
+| **Sarvam Prism** | `sarvam-prism` | Auto-categorizing unknown payees, flagging spending leaks, and enforcing non-advisory guardrails |
+| **Saaras** | `saaras:v4` | Code-mixed Tamil, Hindi, and English voice capture for instant cash and *udhaar* logging |
+| **Bulbul** | `bulbul:v4-flash` | On-demand chunked audio read-aloud for Safe-to-Save summaries and AI replies |
 
 ---
 
 ## Quick Setup (2 Minutes · Free Tier)
 
-### 1. Clone & install
-
+### 1. Clone & Install
 ```bash
 git clone https://github.com/Gurumurthy30/Undiyal.git
 cd Undiyal
